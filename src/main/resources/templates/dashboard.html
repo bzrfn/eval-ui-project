@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}" />
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Vista general del sistema de evaluación de docentes.</p>
+        </div>
+        <div class="actions">
+            <a class="btn primary" th:href="@{/evaluations/new}">Nueva evaluación</a>
+        </div>
+    </div>
+
+    <div class="cards">
+        <div class="card metric"><h3 th:text="${studentCount}">0</h3><p>Estudiantes</p></div>
+        <div class="card metric"><h3 th:text="${teacherCount}">0</h3><p>Docentes</p></div>
+        <div class="card metric"><h3 th:text="${questionnaireCount}">0</h3><p>Cuestionarios</p></div>
+        <div class="card metric"><h3 th:text="${evaluationCount}">0</h3><p>Evaluaciones</p></div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">
+            <h2>Últimas evaluaciones</h2>
+            <a th:href="@{/evaluations}">Ver todas</a>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Estudiante</th>
+                <th>Docente</th>
+                <th>Cuestionario</th>
+                <th>Puntaje final</th>
+                <th>Fecha</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${evaluations}">
+                <td th:text="${item.id}"></td>
+                <td th:text="${item.studentName}"></td>
+                <td th:text="${item.teacherName}"></td>
+                <td th:text="${item.questionnaireTitle}"></td>
+                <td><span class="badge" th:text="${item.finalScore}"></span></td>
+                <td th:text="${#temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(evaluations)}">
+                <td colspan="6">No hay evaluaciones registradas.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

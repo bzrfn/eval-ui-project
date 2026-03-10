@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nueva evaluación')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<div class="container form-page">
+    <div class="page-header">
+        <div>
+            <h1>Nueva evaluación</h1>
+            <p>Selecciona un cuestionario y califica cada pregunta en una escala de 1 a 5.</p>
+        </div>
+        <a class="btn secondary" th:href="@{/evaluations}">Volver</a>
+    </div>
+
+    <div class="card form-card">
+        <form th:action="@{/evaluations}" th:object="${evaluationForm}" method="post">
+            <div class="form-grid">
+                <div>
+                    <label>Estudiante</label>
+                    <select th:field="*{studentId}">
+                        <option value="">Selecciona</option>
+                        <option th:each="item : ${students}"
+                                th:value="${item.id}"
+                                th:text="${item.fullName}">
+                        </option>
+                    </select>
+                    <small class="field-error" th:errors="*{studentId}"></small>
+                </div>
+
+                <div>
+                    <label>Docente</label>
+                    <select th:field="*{teacherId}">
+                        <option value="">Selecciona</option>
+                        <option th:each="item : ${teachers}"
+                                th:value="${item.id}"
+                                th:text="${item.fullName}">
+                        </option>
+                    </select>
+                    <small class="field-error" th:errors="*{teacherId}"></small>
+                </div>
+
+                <div>
+                    <label>Cuestionario</label>
+                    <select th:field="*{questionnaireId}" id="questionnaireSelect">
+                        <option value="">Selecciona</option>
+                        <option th:each="item : ${questionnaires}"
+                                th:value="${item.id}"
+                                th:text="${item.title}"
+                                th:attr="data-question-one=${item.questionOne},
+                                         data-question-two=${item.questionTwo},
+                                         data-question-three=${item.questionThree}">
+                        </option>
+                    </select>
+                    <small class="field-error" th:errors="*{questionnaireId}"></small>
+                </div>
+            </div>
+
+            <div class="hint-box">
+                Escala de evaluación:
+                <strong>1 = Muy deficiente</strong>,
+                <strong>2 = Deficiente</strong>,
+                <strong>3 = Regular</strong>,
+                <strong>4 = Bueno</strong>,
+                <strong>5 = Excelente</strong>.
+            </div>
+
+            <div class="card" style="margin-top: 1rem; padding: 1rem;">
+                <h3 style="margin-top: 0;">Preguntas del cuestionario</h3>
+                <p id="questionnaireHelp" style="margin-bottom: 1rem; color: #555;">
+                    Selecciona un cuestionario para visualizar las preguntas a evaluar.
+                </p>
+
+                <div class="form-grid">
+                    <div>
+                        <label id="labelQuestionOne">Pregunta 1</label>
+                        <select th:field="*{answerOne}">
+                            <option value="">Selecciona una calificación</option>
+                            <option th:each="n : ${#numbers.sequence(1,5)}"
+                                    th:value="${n}"
+                                    th:text="${n}">
+                            </option>
+                        </select>
+                        <small class="field-error" th:errors="*{answerOne}"></small>
+                    </div>
+
+                    <div>
+                        <label id="labelQuestionTwo">Pregunta 2</label>
+                        <select th:field="*{answerTwo}">
+                            <option value="">Selecciona una calificación</option>
+                            <option th:each="n : ${#numbers.sequence(1,5)}"
+                                    th:value="${n}"
+                                    th:text="${n}">
+                            </option>
+                        </select>
+                        <small class="field-error" th:errors="*{answerTwo}"></small>
+                    </div>
+
+                    <div>
+                        <label id="labelQuestionThree">Pregunta 3</label>
+                        <select th:field="*{answerThree}">
+                            <option value="">Selecciona una calificación</option>
+                            <option th:each="n : ${#numbers.sequence(1,5)}"
+                                    th:value="${n}"
+                                    th:text="${n}">
+                            </option>
+                        </select>
+                        <small class="field-error" th:errors="*{answerThree}"></small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-grid single-column">
+                <div>
+                    <label>Comentario general</label>
+                    <textarea th:field="*{generalComment}" placeholder="Escribe una observación general sobre el desempeño del docente"></textarea>
+                    <small class="field-error" th:errors="*{generalComment}"></small>
+                </div>
+            </div>
+
+            <div class="hint-box">
+                El puntaje final se calcula automáticamente como el promedio de las 3 calificaciones.
+            </div>
+
+            <div class="form-actions">
+                <button class="btn primary" type="submit">Guardar evaluación</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const questionnaireSelect = document.getElementById('questionnaireSelect');
+        const labelQuestionOne = document.getElementById('labelQuestionOne');
+        const labelQuestionTwo = document.getElementById('labelQuestionTwo');
+        const labelQuestionThree = document.getElementById('labelQuestionThree');
+        const questionnaireHelp = document.getElementById('questionnaireHelp');
+
+        function updateQuestions() {
+            const selectedOption = questionnaireSelect.options[questionnaireSelect.selectedIndex];
+
+            const questionOne = selectedOption.getAttribute('data-question-one');
+            const questionTwo = selectedOption.getAttribute('data-question-two');
+            const questionThree = selectedOption.getAttribute('data-question-three');
+
+            if (questionOne && questionTwo && questionThree) {
+                labelQuestionOne.textContent = questionOne;
+                labelQuestionTwo.textContent = questionTwo;
+                labelQuestionThree.textContent = questionThree;
+                questionnaireHelp.textContent = 'Califica cada pregunta de acuerdo con la escala indicada.';
+            } else {
+                labelQuestionOne.textContent = 'Pregunta 1';
+                labelQuestionTwo.textContent = 'Pregunta 2';
+                labelQuestionThree.textContent = 'Pregunta 3';
+                questionnaireHelp.textContent = 'Selecciona un cuestionario para visualizar las preguntas a evaluar.';
+            }
+        }
+
+        questionnaireSelect.addEventListener('change', updateQuestions);
+        updateQuestions();
+    });
+</script>
+
+</body>
+</html>

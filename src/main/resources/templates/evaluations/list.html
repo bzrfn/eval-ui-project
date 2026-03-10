@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Evaluaciones')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1>Evaluaciones</h1>
+            <p>Registro de evaluaciones con puntaje final calculado automáticamente.</p>
+        </div>
+        <a class="btn primary" th:href="@{/evaluations/new}">Nueva evaluación</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert success" th:text="${successMessage}"></div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Estudiante</th>
+                <th>Docente</th>
+                <th>Cuestionario</th>
+                <th>Calificaciones</th>
+                <th>Comentario general</th>
+                <th>Puntaje final</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${evaluations}">
+                <td th:text="${item.id}"></td>
+                <td th:text="${item.studentName}"></td>
+                <td th:text="${item.teacherName}"></td>
+                <td th:text="${item.questionnaireTitle}"></td>
+                <td>
+                    <div><strong>P1:</strong> <span th:text="${item.answerOne}"></span></div>
+                    <div><strong>P2:</strong> <span th:text="${item.answerTwo}"></span></div>
+                    <div><strong>P3:</strong> <span th:text="${item.answerThree}"></span></div>
+                </td>
+                <td th:text="${item.generalComment}"></td>
+                <td>
+                    <span class="badge" th:text="${item.finalScore}"></span>
+                </td>
+                <td th:text="${#temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                <td class="actions-inline">
+                    <form th:action="@{'/evaluations/' + ${item.id} + '/delete'}"
+                          method="post"
+                          onsubmit="return confirm('¿Eliminar evaluación?');">
+                        <button class="btn danger" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(evaluations)}">
+                <td colspan="9">No hay evaluaciones registradas.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

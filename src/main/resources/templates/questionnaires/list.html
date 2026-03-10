@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cuestionarios')}" />
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <div class="page-header"><div><h1>Cuestionarios</h1><p>CRUD visual del instrumento académico.</p></div><a class="btn primary" th:href="@{/questionnaires/new}">Nuevo cuestionario</a></div>
+    <div th:if="${successMessage}" class="alert success" th:text="${successMessage}"></div>
+    <div class="card">
+        <table>
+            <thead><tr><th>ID</th><th>Título</th><th>Descripción</th><th>Pregunta 1</th><th>Pregunta 2</th><th>Pregunta 3</th><th>Acciones</th></tr></thead>
+            <tbody>
+            <tr th:each="item : ${questionnaires}">
+                <td th:text="${item.id}"></td><td th:text="${item.title}"></td><td th:text="${item.description}"></td><td th:text="${item.questionOne}"></td><td th:text="${item.questionTwo}"></td><td th:text="${item.questionThree}"></td>
+                <td class="actions-inline">
+                    <a class="btn secondary" th:href="@{'/questionnaires/' + ${item.id} + '/edit'}">Editar</a>
+                    <form th:action="@{'/questionnaires/' + ${item.id} + '/delete'}" method="post" onsubmit="return confirm('¿Eliminar cuestionario?');"><button class="btn danger" type="submit">Eliminar</button></form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(questionnaires)}"><td colspan="7">No hay cuestionarios registrados.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

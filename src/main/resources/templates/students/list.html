@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Estudiantes')}" />
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <div class="page-header">
+        <div><h1>Estudiantes</h1><p>CRUD visual de evaluadores.</p></div>
+        <a class="btn primary" th:href="@{/students/new}">Nuevo estudiante</a>
+    </div>
+    <div th:if="${successMessage}" class="alert success" th:text="${successMessage}"></div>
+    <div class="card">
+        <table>
+            <thead><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Carrera</th><th>Semestre</th><th>Acciones</th></tr></thead>
+            <tbody>
+            <tr th:each="item : ${students}">
+                <td th:text="${item.id}"></td><td th:text="${item.fullName}"></td><td th:text="${item.email}"></td><td th:text="${item.career}"></td><td th:text="${item.semester}"></td>
+                <td class="actions-inline">
+                    <a class="btn secondary" th:href="@{'/students/' + ${item.id} + '/edit'}">Editar</a>
+                    <form th:action="@{'/students/' + ${item.id} + '/delete'}" method="post" onsubmit="return confirm('¿Eliminar estudiante?');"><button class="btn danger" type="submit">Eliminar</button></form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(students)}"><td colspan="6">No hay estudiantes registrados.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'Sistema de Evaluación'">Sistema de Evaluación</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:fragment="nav" class="nav">
+    <div class="brand">Evaluación Académica</div>
+    <div class="nav-links">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/students}">Estudiantes</a>
+        <a th:href="@{/teachers}">Docentes</a>
+        <a th:href="@{/questionnaires}">Cuestionarios</a>
+        <a th:href="@{/evaluations}">Evaluaciones</a>
+        <a th:href="@{/swagger-ui.html}">Swagger</a>
+    </div>
+</nav>
+</body>
+</html>
